@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Aplikasi Club Renang MAC</title>
+  <meta name="description" content="Aplikasi Perkembangan Klub Renang dalam Satu Genggaman" />
+  <meta name="theme-color" content="#0c4a6e" />
+
+  <!-- Konfigurasi PWA & iOS -->
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" href="icon-192.png" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Megalodon Aquatic Club" />
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      overflow: hidden;
+      background: linear-gradient(135deg, #0284c7 0%, #0c4a6e 55%, #082f49 100%);
+    }
+
+    /* Halaman Launcher */
+    #launcher-view {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .card {
+      background: #ffffff;
+      width: 100%;
+      max-width: 390px;
+      border-radius: 24px;
+      padding: 36px 28px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+      animation: fadeIn 0.35s ease-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .logo-wrap {
+      margin: 0 auto 18px;
+      width: 96px;
+      height: 96px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .logo-wrap img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+    }
+
+    h1 {
+      font-size: 1.4rem;
+      color: #0c4a6e;
+      font-weight: 800;
+      margin-bottom: 4px;
+      line-height: 1.3;
+    }
+
+    .club-name {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: #0284c7;
+      margin-bottom: 10px;
+    }
+
+    .desc {
+      font-size: 0.85rem;
+      color: #64748b;
+      line-height: 1.5;
+      margin-bottom: 26px;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 14px 18px;
+      border-radius: 14px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      transition: transform 0.15s ease, opacity 0.15s ease, background 0.2s;
+      display: block;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #0284c7, #0c4a6e);
+      color: #ffffff;
+      box-shadow: 0 6px 16px rgba(2, 132, 199, 0.35);
+      margin-bottom: 12px;
+    }
+
+    .btn-primary:hover {
+      opacity: 0.93;
+    }
+
+    .btn-secondary {
+      background: #f0f9ff;
+      color: #0c4a6e;
+      border: 1px solid #bae6fd;
+    }
+
+    .btn-secondary:hover {
+      background: #e0f2fe;
+    }
+
+    /* Kotak panduan khusus iPhone / jika prompt belum muncul */
+    .info-box {
+      display: none;
+      margin-top: 16px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      font-size: 0.82rem;
+      color: #334155;
+      line-height: 1.5;
+      text-align: left;
+    }
+
+    /* Tampilan Aplikasi Full-Screen */
+    #app-view {
+      display: none;
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      background: #ffffff;
+    }
+
+    #app-frame {
+      width: 100%;
+      height: 100%;
+      border: none;
+      display: block;
+    }
+
+    /* Loading saat iframe memuat */
+    #loader {
+      position: fixed;
+      inset: 0;
+      background: #0c4a6e;
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      z-index: 10;
+    }
+
+    .spinner {
+      width: 40px;
+      height: 40px;
+      border: 4px solid rgba(255, 255, 255, 0.25);
+      border-top-color: #38bdf8;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 1. TAMPILAN LAUNCHER -->
+  <div id="launcher-view">
+    <div class="card">
+      <div class="logo-wrap">
+        <!-- Ganti dengan file logo transparan MAC Tuban -->
+        <img src="icon-192.png" alt="Logo MAC Tuban" onerror="this.style.display='none'" />
+      </div>
+
+      <h1>Aplikasi Club Renang MAC</h1>
+      <div class="club-name">Megalodon Aquatic Club</div>
+      <p class="desc">Aplikasi Perkembangan Klub Renang dalam Satu Genggaman</p>
+
+      <button id="btn-install" class="btn btn-primary">
+        Pasang di perangkat ini
+      </button>
+
+      <button id="btn-open" class="btn btn-secondary">
+        Buka tanpa memasang
+      </button>
+
+      <div id="info-box" class="info-box"></div>
+    </div>
+  </div>
+
+  <!-- 2. TAMPILAN APLIKASI FULL-SCREEN -->
+  <div id="app-view">
+    <div id="loader">
+      <div class="spinner"></div>
+      <div style="font-size: 0.9rem; font-weight: 500;">Memuat Aplikasi MAC Tuban...</div>
+    </div>
+    <iframe
+      id="app-frame"
+      title="Aplikasi Club Renang MAC"
+      allow="camera; microphone; geolocation; fullscreen; clipboard-read; clipboard-write"
+      allowfullscreen>
+    </iframe>
+  </div>
+
+  <script>
+    // =========================================================
+    // GANTI DENGAN URL WEB APP (/exec) APLIKASI MAC TUBAN ANDA
+    // =========================================================
+    const URL_APLIKASI = "https://script.google.com/macros/s/AKfycbwGZW8TRprKvzbLsGgNWr1u9fIKZSHRpjjX7VqdAU9_TWnk70Cu44SqucpWCDNg11ux0Q/exec";
+
+    let deferredPrompt = null;
+
+    const launcherView = document.getElementById('launcher-view');
+    const appView = document.getElementById('app-view');
+    const appFrame = document.getElementById('app-frame');
+    const loader = document.getElementById('loader');
+    const btnInstall = document.getElementById('btn-install');
+    const btnOpen = document.getElementById('btn-open');
+    const infoBox = document.getElementById('info-box');
+
+    // Daftarkan Service Worker
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch((err) => {
+          console.error('Gagal mendaftarkan Service Worker:', err);
+        });
+      });
+    }
+
+    // Fungsi membuka aplikasi di dalam layar penuh
+    function bukaAplikasi() {
+      launcherView.style.display = 'none';
+      appView.style.display = 'block';
+      appFrame.src = URL_APLIKASI;
+      appFrame.onload = () => {
+        loader.style.display = 'none';
+      };
+    }
+
+    // Deteksi apakah dibuka dari ikon PWA (mode standalone)
+    const isStandalone =
+      window.matchMedia('(display-mode: standalone)').matches ||
+      window.navigator.standalone === true;
+
+    if (isStandalone) {
+      bukaAplikasi();
+    }
+
+    // Tangkap event instalasi PWA dari Chrome/Edge/Android
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+    });
+
+    // Jika aplikasi baru saja berhasil dipasang
+    window.addEventListener('appinstalled', () => {
+      deferredPrompt = null;
+      infoBox.style.display = 'block';
+      infoBox.innerHTML = '<strong>Berhasil dipasang!</strong> Ikon <b>Megalodon Aquatic Club</b> sudah tersedia di layar utama perangkat Anda.';
+    });
+
+    // Tombol "Pasang di perangkat ini"
+    btnInstall.addEventListener('click', async () => {
+      const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        const { outcome } = await deferredPrompt.userChoice;
+        if (outcome === 'accepted') {
+          deferredPrompt = null;
+        }
+      } else if (isIOS) {
+        infoBox.style.display = 'block';
+        infoBox.innerHTML =
+          '<strong>Cara pasang di iPhone/iPad:</strong><br>' +
+          '1. Ketuk ikon <b>Bagikan (Share)</b> di bagian bawah Safari.<br>' +
+          '2. Gulir ke bawah lalu pilih <b>Tambahkan ke Layar Utama</b>.<br>' +
+          '3. Ketuk <b>Tambah</b> di pojok kanan atas.';
+      } else {
+        infoBox.style.display = 'block';
+        infoBox.innerHTML =
+          'Aplikasi mungkin sudah terpasang, atau browser Anda tidak mendukung tombol cepat. ' +
+          'Anda bisa menekan menu <b>titik tiga (⋮)</b> di pojok kanan atas browser lalu pilih <b>Tambahkan ke layar utama / Install app</b>.';
+      }
+    });
+
+    // Tombol "Buka tanpa memasang"
+    btnOpen.addEventListener('click', bukaAplikasi);
+  </script>
+</body>
+</html>
